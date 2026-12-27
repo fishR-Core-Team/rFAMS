@@ -139,8 +139,17 @@ yprBH_SlotLL<-function(lowerSL,upperSL,cfBelow,cfIn,cfAbove,cm,lhparms,
 
   # ---- Compute and save SPR
   if (!is.null(SPRdat)) {
-    L <- c(recruitmentTL,lowerSL,upperSL)
-    cf <- c(cfBelow,cfIn,cfAbove)
+    # L <- c(recruitmentTL,lowerSL,upperSL)
+    # cf <- c(cfBelow,cfIn,cfAbove)
+
+    if (is.null(recruitmentTL)) {
+      L <- c(lowerSL, upperSL)
+      cf <- c(cfIn, cfAbove)
+    } else {
+      L <- c(recruitmentTL, lowerSL, upperSL)
+      cf <- c(cfBelow, cfIn, cfAbove)
+    }
+
     cm <- cm
 
     #res <- expand.grid(L = minLL, cf = cf, cm = cm)

@@ -116,7 +116,7 @@ static_spr <- function(tmax,ageInterval,
       ],
       E_t = Fec_t * percF_t * percFSpawn_t,
       F_t = iMakeFM_t(L_t, L, F_),
-      F_t = dplyr::if_else(t < tr, 0, F_t),
+      #F_t = dplyr::if_else(t < tr, 0, F_t), #Not needed because iMakeFM_t already adds 0 for earlier ages
       M_t = iMakeFM_t(L_t, L, M),
       Z_t = F_t + M_t,
       S_noexp_t = exp(-M_t * ageInterval),
