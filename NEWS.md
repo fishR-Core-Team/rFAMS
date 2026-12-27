@@ -1,5 +1,26 @@
 # rFAMS 0.0.5.9000
 * Start of a new version
+Improved consistency between the dynamic pool and yield-per-recruit
+models, particularly for spawning potential ratio calculations.
+
+Changes:
+- Updated dpmBH_func() to calculate survival correctly during
+  partial-year recruitment to the fishery.
+- Extended length-at-age calculations through tmax + 1 to prevent
+  out-of-bounds indexing.
+- Revised wtrans_spr() to calculate weighted transitional SPR using
+  fractional-age intervals while retaining cohort recruitment weighting.
+- Corrected cumulative survival calculations under fished and
+  unfished conditions.
+- Fixed fractional-age indexing of female proportions and spawning
+  participation in static_spr().
+- Added a self-contained testthat regression test to verify agreement
+  between dynamic pool wtSPR and static SPR under constant conditions.
+
+Validation:
+Under constant recruitment (100 fish/year), conditional fishing
+mortality (0.33), conditional natural mortality (0.18), and a
+355.6-mm minimum length limit, both methods produce SPR = 0.07509183.
 
 # rFAMS 0.0.5
 * Fixed critical bug in weighted transitional SPR calculations

@@ -36,7 +36,7 @@ dpmBH_MinLL(
 
 \item{lhparms}{A named vector or list that contains values for each \code{N0}, \code{tmax}, \code{Linf}, \code{K}, \code{t0}, \code{LWalpha}, and \code{LWbeta}. See \code{\link{makeLH}} for definitions of these life history parameters. Also see details.}
 
-\item{simyears}{A single numeric for the number of years to simulate. Value must be a whole number greater than 1.}
+\item{simyears}{A single numeric for the number of years to simulate. Value must be a whole number greater than 2.}
 
 \item{a}{A single numeric to represent alpha in the Ricker, Beverton-Holt, and Shepherd stock-recruitment models.}
 

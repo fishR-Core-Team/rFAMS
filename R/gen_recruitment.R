@@ -109,6 +109,7 @@ genRecruits <- function(simyears,
     iCheckGRarg(nR,method,isWhole="warn")
     iCheckGRarg(sizeStr,method,isWhole=NULL)
     iCheckGRarg(avgFreq,method,isWhole=NULL)
+    iErrLE(avgFreq, 1, "avgFreq")
     if (avgFreq>simyears) WARN("'avgFreq' (=",avgFreq,") is greater than 'simyears' (=",
                                simyears,"); the results may not be what you expect.")
     tmp <- iHndlGRExtraArgs(c(minR=minR,maxR=maxR,meanR=meanR,sdR=sdR,nStr=nStr))

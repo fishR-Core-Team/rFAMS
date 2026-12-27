@@ -755,7 +755,7 @@ test_that("iChecksimyears() messages",{
 
   simyears <- -100
   iChecksimyears(simyears) |>
-    expect_error("'simyears' must be >=1")
+    expect_error("'simyears' must be >=3")
   simyears <- "a"
   iChecksimyears(simyears) |>
     expect_error("'simyears' must be a number")

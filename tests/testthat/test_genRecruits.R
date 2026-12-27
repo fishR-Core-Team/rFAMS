@@ -13,11 +13,17 @@ test_that("genRecruits() messages",{
 
   ## ===== Bad simyears or method
   genRecruits(simyears=-10,method="fixed",nR=50) |>
-    expect_error("'simyears' must be >=1")
+    expect_error("'simyears' must be >=3")
   genRecruits(simyears=10.5,method="fixed",nR=50) |>
     expect_error("'simyears' must be a whole number of years")
   genRecruits(simyears=10,method="Jason",nR=50) |>
     expect_error("'arg' should be one of")
+
+  expect_error(genRecruits(simyears=1,method="fixed",nR=50),
+               "'simyears' must be >=3")
+  expect_error(genRecruits(simyears=2,method="fixed",nR=50),
+               "'simyears' must be >=3")
+  expect_no_error(genRecruits(simyears=3,method="fixed",nR=50))
 
   ## ===== Check arguments provided (or not) depends on method
   genRecruits(simyears=10,method="fixed") |>
@@ -142,8 +148,8 @@ test_that("genRecruits() messages",{
   genRecruits(simyears=10,method="StrYC_Nth",nR=50,nStr=5,sizeStr=2.5) |>
     expect_no_error()
 
-  genRecruits(simyears=10,method="StrYC_randInt",nR=50,sizeStr=2,avgFreq=-5) |>
-    expect_error("'avgFreq' must be >=0")
+  genRecruits(simyears=10,method="StrYC_randInt",nR=50,sizeStr=2,avgFreq=0.5) |>
+    expect_error("'avgFreq' must be greater than or equal to 1")
   genRecruits(simyears=10,method="StrYC_randInt",nR=50,sizeStr=2,avgFreq="a") |>
     expect_error("'avgFreq' must be a number")
   genRecruits(simyears=10,method="StrYC_randInt",nR=50,sizeStr=2,avgFreq=4:5) |>
@@ -195,4 +201,66 @@ test_that("genRecruits() output",{
   expect_true(is.numeric(res1))
   expect_equal(length(res1),sy)
   expect_equal(unique(res1),c(nR,nR*sizeStr))
+})
+
+test_that("stock-recruitment parameters are validated", {
+
+  # Positive parameters must be > 0
+  expect_error(iCheckSRparam(0,"a",strict=TRUE))
+  expect_error(iCheckSRparam(0,"b",strict=TRUE))
+  expect_error(iCheckSRparam(0,"c",strict=TRUE))
+
+  # Recruitment SD can equal zero
+  expect_no_error(iCheckSRparam(0,"sigmaR"))
+
+  # Recruitment SD cannot be negative
+  expect_error(iCheckSRparam(-0.1,"sigmaR"))
+
+  # All parameters must be finite
+  for (x in list(NA_real_, NaN, Inf, -Inf)) {
+    expect_error(iCheckSRparam(x,"a",strict=TRUE))
+  }
+})
+
+
+test_that("StrYC_randInt requires avgFreq >= 1", {
+  expect_error(
+    genRecruits(
+      simyears = 10,
+      method = "StrYC_randInt",
+      nR = 100,
+      sizeStr = 2,
+      avgFreq = 0
+    )
+  )
+
+  expect_error(
+    genRecruits(
+      simyears = 10,
+      method = "StrYC_randInt",
+      nR = 100,
+      sizeStr = 2,
+      avgFreq = 0.5
+    )
+  )
+
+  expect_no_error(
+    genRecruits(
+      simyears = 10,
+      method = "StrYC_randInt",
+      nR = 100,
+      sizeStr = 2,
+      avgFreq = 1
+    )
+  )
+
+  expect_no_error(
+    genRecruits(
+      simyears = 10,
+      method = "StrYC_randInt",
+      nR = 100,
+      sizeStr = 2,
+      avgFreq = 5
+    )
+  )
 })

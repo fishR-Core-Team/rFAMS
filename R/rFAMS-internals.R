@@ -222,6 +222,13 @@ iErrGT <- function(x,value,nm) {
   }
 }
 
+#' Error if x greater than a value
+#' @keywords internal
+iErrLE <- function(x, value, nm) {
+  if (any(x < value))
+    STOP("'", nm, "' must be greater than or equal to ", value, ".")
+}
+
 #' Error if x is not a vector
 #' @keywords internal
 iErrNotVector <- function(x,nm) {
@@ -619,7 +626,7 @@ iChecksimyears <- function(x,optname=NULL) {
     STOP("Need to specify a number of years to simulate in ",nm,".")
   iErrMore1(x,nm)
   iErrNotNumeric(x,nm)
-  iErrLT(x,1,nm)
+  iErrLT(x,3,nm) #Need to specify at least three years for the simulation
   if (!is.wholenumber(x)) STOP(nm," must be a whole number of years.")
 }
 
@@ -654,6 +661,21 @@ iCheckspecies <- function(x) {
   nm <- paste0("'",deparse(substitute(x)),"'")
   if (missing(x)) STOP("Need to specify a species name in ",nm,". See the FSA::PSDlit function for a list of available species")
   if (is.null(x)) STOP("Need to specify a species name in ",nm,". See the FSA::PSDlit function for a list of available species")
+}
+
+
+iCheckSRparam <- function(x, nm, lower = 0, strict = FALSE) {
+  if (!is.numeric(x) || length(x) != 1)
+    STOP("'",nm,"' must be a single numeric value.")
+
+  if (!is.finite(x))
+    STOP("'",nm,"' must be finite.")
+
+  if (strict && x <= lower)
+    STOP("'",nm,"' must be greater than ",lower,".")
+
+  if (!strict && x < lower)
+    STOP("'",nm,"' must be greater than or equal to ",lower,".")
 }
 
 iCheckStockRecruitment <- function(recruitment_type,srmod = NULL,recv = NULL,a = NULL,b = NULL,c = NULL,sigmaR = NULL,SPRdat = NULL) {
@@ -702,6 +724,15 @@ iCheckStockRecruitment <- function(recruitment_type,srmod = NULL,recv = NULL,a =
         stop("'sigmaR' must be supplied for the Shepherd stock-recruit model.",
              call. = FALSE)
     }
+    # Check parameter values
+    iCheckSRparam(a,"a",strict=TRUE)
+    iCheckSRparam(b,"b",strict=TRUE)
+    iCheckSRparam(sigmaR,"sigmaR")
+
+    if (srmod == "Shepherd") {
+      iCheckSRparam(c,"c",strict=TRUE)
+    }
+
   }
   invisible(TRUE)
 }

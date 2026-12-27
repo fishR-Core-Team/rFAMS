@@ -4,12 +4,12 @@
 \alias{wtrans_spr}
 \title{Function to calculate weighted transitional spawning potential ratio}
 \usage{
-wtrans_spr(df, SPRdat, ageInterval = 0.1)
+wtrans_spr(df, SPRdat)
 }
 \arguments{
 \item{df}{A data frame containing results from the dynamic pool model by age.}
 
-\item{SPRdat}{A named list that contains values for each \code{FLR}, \code{FLRint}, \code{FLRslope}, and \code{MatAge}. See \code{\link{makeSPR}} for definitions of these parameters.}
+\item{SPRdat}{A named list that contains values for each \code{FLR}, \code{FLRint}, \code{FLRslope}, \code{MatAge}, and \code{ageInterval} See \code{\link{makeSPR}} for definitions of these parameters.}
 }
 \value{
 A vector

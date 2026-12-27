@@ -6,7 +6,7 @@
 #' @param cf A matrix of conditional fishing mortality where each row represents a year and each column represents an age (age-0 through maximum age; i.e., `tmax` in `lhparms`). All values must be between 0 and 1 (inclusive).
 #' @param cm A matrix of conditional natural mortality where each row represents a year and each column represents an age (age-0 through maximum age; i.e., `tmax` in `lhparms`). All values must be between 0 and 1 (inclusive).
 #' @param lhparms A named vector or list that contains values for each `N0`, `tmax`, `Linf`, `K`, `t0`, `LWalpha`, and `LWbeta`. See \code{\link{makeLH}} for definitions of these life history parameters. Also see details.
-#' @param simyears A single numeric for the number of years to simulate. Value must be a whole number greater than 1.
+#' @param simyears A single numeric for the number of years to simulate. Value must be a whole number greater than 2.
 #' @param recruitment_type A string that indicates if recruitment is being supplied as a `vector` (which requires `recv` also specified or based on a stock-recruitment model, `stockrecruit` (which requires relevant coefficients also specified)
 #' @param srmod A string that indicates the type of stock-recruitment model, `Ricker`, `BevertonHolt`, `Shepherd`. Required when `recruitment_type` = `stockrecruit`.
 #' @param a A single numeric to represent alpha in the Ricker, Beverton-Holt, and Shepherd stock-recruitment models.

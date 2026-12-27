@@ -3,7 +3,7 @@
 #' @description An INTERNAL function used by \code{\link{yprBH_MinLL}} and \code{\link{yprBH_SlotLL}} to calculate weighted transitional spawning potential ratio with the dynamic pool model
 #'
 #' @param df A data frame containing results from the dynamic pool model by age.
-#' @param SPRdat A named list that contains values for each `FLR`, `FLRint`, `FLRslope`, and `MatAge`. See \code{\link{makeSPR}} for definitions of these parameters.
+#' @param SPRdat A named list that contains values for each `FLR`, `FLRint`, `FLRslope`, `MatAge`, and `ageInterval` See \code{\link{makeSPR}} for definitions of these parameters.
 #'
 #' @details This function is generally not used independently. It is called when requesting the spawning potential ratio while calculating yield-per-recruit.
 #'
@@ -21,7 +21,7 @@
 #' @keywords internal
 #' @export
 
-wtrans_spr <- function(df, SPRdat, ageInterval = 0.1) {
+wtrans_spr <- function(df, SPRdat) {
 
   # Extract life-history parameters
   Linf <- df$Linf[1]
@@ -41,12 +41,12 @@ wtrans_spr <- function(df, SPRdat, ageInterval = 0.1) {
     dplyr::ungroup() |>
     dplyr::filter(age > 0) |>
     tidyr::uncount(
-      weights = round(1 / ageInterval),
+      weights = round(1 / SPRdat$ageInterval),
       .id = "step"
     ) |>
     dplyr::mutate(
       # Fractional age within each annual interval
-      t = age + (step - 1) * ageInterval ) |>
+      t = age + (step - 1) * SPRdat$ageInterval ) |>
     dplyr::filter(t <= tmax) |>
     dplyr::mutate(
       # Length at fractional age
@@ -80,8 +80,8 @@ wtrans_spr <- function(df, SPRdat, ageInterval = 0.1) {
     dplyr::mutate(
 
       # Cumulative survival at fractional ages
-      S_noexp = cumprod(exp(-M_t * ageInterval)),
-      S_exp = cumprod(exp(-Z_t * ageInterval)),
+      S_noexp = cumprod(exp(-M_t * SPRdat$ageInterval)),
+      S_exp = cumprod(exp(-Z_t * SPRdat$ageInterval)),
 
       # Reproductive output
       Eggs_noexp = R0 * percF_t * percFSpawn_t *
