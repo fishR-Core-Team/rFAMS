@@ -110,10 +110,7 @@ static_spr <- function(tmax,ageInterval,
       # percFSpawn_t = c(rep(percFSpawn[-length(percFSpawn)], each = ageInterval),
       #                  percFSpawn[length(percFSpawn)]),
       percF_t = percF[pmin(floor(t + 1e-8), length(percF))],
-
-      percFSpawn_t = percFSpawn[
-        pmin(floor(t + 1e-8), length(percFSpawn))
-      ],
+      percFSpawn_t = percFSpawn[pmin(floor(t + 1e-8), length(percFSpawn))],
       E_t = Fec_t * percF_t * percFSpawn_t,
       F_t = iMakeFM_t(L_t, L, F_),
       #F_t = dplyr::if_else(t < tr, 0, F_t), #Not needed because iMakeFM_t already adds 0 for earlier ages

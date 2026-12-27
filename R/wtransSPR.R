@@ -40,10 +40,7 @@ wtrans_spr <- function(df, SPRdat) {
     dplyr::mutate(R0 = dplyr::first(nstart)) |>
     dplyr::ungroup() |>
     dplyr::filter(age > 0) |>
-    tidyr::uncount(
-      weights = round(1 / SPRdat$ageInterval),
-      .id = "step"
-    ) |>
+    tidyr::uncount(weights = round(1 / SPRdat$ageInterval),.id = "step") |>
     dplyr::mutate(
       # Fractional age within each annual interval
       t = age + (step - 1) * SPRdat$ageInterval ) |>
@@ -51,45 +48,27 @@ wtrans_spr <- function(df, SPRdat) {
     dplyr::mutate(
       # Length at fractional age
       L_t = Linf * (1 - exp(-K * (t - t0))),
-
       # Fecundity
-      Fec_t = iMakeFecundity(
-        FLR = SPRdat$FLR,
-        FLRint = SPRdat$FLRint,
-        FLRslope = SPRdat$FLRslope,
-        t = t,
-        L_t = L_t,
-        MatAge = SPRdat$MatAge
-      ),
+      Fec_t = iMakeFecundity(FLR = SPRdat$FLR, FLRint = SPRdat$FLRint,
+                             FLRslope = SPRdat$FLRslope, t = t,
+                             L_t = L_t, MatAge = SPRdat$MatAge),
 
       # Female proportion and spawning participation
       percF_t = SPRdat$percF[pmin(floor(t), length(SPRdat$percF))],
-      percFSpawn_t = SPRdat$percFSpawn[
-        pmin(floor(t), length(SPRdat$percFSpawn))
-      ],
-
+      percFSpawn_t = SPRdat$percFSpawn[pmin(floor(t), length(SPRdat$percFSpawn))],
       # Fishing mortality only after reaching minimum length
       F_t = dplyr::if_else(t < tr, 0, F),
-
       M_t = M,
-      Z_t = F_t + M_t
-
-    ) |>
+      Z_t = F_t + M_t) |>
     dplyr::group_by(yc) |>
     dplyr::arrange(t, .by_group = TRUE) |>
     dplyr::mutate(
-
       # Cumulative survival at fractional ages
       S_noexp = cumprod(exp(-M_t * SPRdat$ageInterval)),
       S_exp = cumprod(exp(-Z_t * SPRdat$ageInterval)),
-
       # Reproductive output
-      Eggs_noexp = R0 * percF_t * percFSpawn_t *
-        Fec_t * S_noexp,
-
-      Eggs_exp = R0 * percF_t * percFSpawn_t *
-        Fec_t * S_exp
-
+      Eggs_noexp = R0 * percF_t * percFSpawn_t * Fec_t * S_noexp,
+      Eggs_exp = R0 * percF_t * percFSpawn_t * Fec_t * S_exp
     ) |>
     dplyr::ungroup() |>
     dplyr::group_by(year) |>
@@ -98,14 +77,8 @@ wtrans_spr <- function(df, SPRdat) {
       totaleggs_noexp = sum(Eggs_noexp),
       totaleggs_exp = sum(Eggs_exp),
 
-      wtSPR = dplyr::if_else(
-        totaleggs_noexp > 0,
-        totaleggs_exp / totaleggs_noexp,
-        0
-      ),
-
-      .groups = "drop"
-    )
+      wtSPR = dplyr::if_else(totaleggs_noexp > 0,
+                             totaleggs_exp / totaleggs_noexp, 0),.groups = "drop")
 
   return(df2$wtSPR)
 }

@@ -222,45 +222,13 @@ test_that("stock-recruitment parameters are validated", {
   }
 })
 
-
 test_that("StrYC_randInt requires avgFreq >= 1", {
-  expect_error(
-    genRecruits(
-      simyears = 10,
-      method = "StrYC_randInt",
-      nR = 100,
-      sizeStr = 2,
-      avgFreq = 0
-    )
-  )
-
-  expect_error(
-    genRecruits(
-      simyears = 10,
-      method = "StrYC_randInt",
-      nR = 100,
-      sizeStr = 2,
-      avgFreq = 0.5
-    )
-  )
-
-  expect_no_error(
-    genRecruits(
-      simyears = 10,
-      method = "StrYC_randInt",
-      nR = 100,
-      sizeStr = 2,
-      avgFreq = 1
-    )
-  )
-
-  expect_no_error(
-    genRecruits(
-      simyears = 10,
-      method = "StrYC_randInt",
-      nR = 100,
-      sizeStr = 2,
-      avgFreq = 5
-    )
-  )
+  expect_error(genRecruits(simyears = 10,method = "StrYC_randInt",
+                           nR = 100,sizeStr = 2,avgFreq = 0))
+  expect_error(genRecruits(simyears = 10, method = "StrYC_randInt",
+                           nR = 100, sizeStr = 2,avgFreq = 0.5))
+  expect_no_error(genRecruits(simyears = 10, method = "StrYC_randInt",
+                              nR = 100, sizeStr = 2, avgFreq = 1))
+  expect_no_error(genRecruits(simyears = 10, method = "StrYC_randInt",
+                              nR = 100, sizeStr = 2, avgFreq = 5))
 })
