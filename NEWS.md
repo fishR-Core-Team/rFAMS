@@ -4,23 +4,32 @@ Improved consistency between the dynamic pool and yield-per-recruit
 models, particularly for spawning potential ratio calculations.
 
 Changes:
-- Updated dpmBH_func() to calculate survival correctly during
+* Updated dpmBH_func() to calculate survival correctly during
   partial-year recruitment to the fishery.
-- Extended length-at-age calculations through tmax + 1 to prevent
+* Extended length-at-age calculations through tmax + 1 to prevent
   out-of-bounds indexing.
-- Revised wtrans_spr() to calculate weighted transitional SPR using
+* Revised wtrans_spr() to calculate weighted transitional SPR using
   fractional-age intervals while retaining cohort recruitment weighting.
-- Corrected cumulative survival calculations under fished and
+* Corrected cumulative survival calculations under fished and
   unfished conditions.
-- Fixed fractional-age indexing of female proportions and spawning
+* Fixed fractional-age indexing of female proportions and spawning
   participation in static_spr().
-- Added a self-contained testthat regression test to verify agreement
+* Added a self-contained testthat regression test to verify agreement
   between dynamic pool wtSPR and static SPR under constant conditions.
 
 Validation:
 Under constant recruitment (100 fish/year), conditional fishing
 mortality (0.33), conditional natural mortality (0.18), and a
 355.6-mm minimum length limit, both methods produce SPR = 0.07509183.
+
+Improve validation for simulation years and recruitment parameters
+
+* Require a minimum of three simulation years in iChecksimyears() to prevent invalid indexing in dynamic pool simulations.
+* Add iErrLE() helper to validate values that must be greater than or equal to a specified threshold.
+* Validate avgFreq in the StrYC_randInt recruitment method to require values greater than or equal to 1, preventing invalid binomial probabilities.
+* Add stock–recruitment parameter validation through iCheckSRparam(), including checks for numeric, finite, and biologically valid parameter values.
+* Add tests for simulation-year limits, recruitment frequency boundaries, and stock–recruitment parameter validation.
+
 
 # rFAMS 0.0.5
 * Fixed critical bug in weighted transitional SPR calculations
