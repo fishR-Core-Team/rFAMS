@@ -105,10 +105,15 @@ static_spr <- function(tmax,ageInterval,
     dplyr::mutate(
       L_t = Linf * (1 - exp(-K * (t - t0))),
       Fec_t = iMakeFecundity(FLR, FLRint, FLRslope, t,L_t, MatAge),
-      percF_t = c(rep(percF[-length(percF)], each = ageInterval),
-                  percF[length(percF)]),
-      percFSpawn_t = c(rep(percFSpawn[-length(percFSpawn)], each = ageInterval),
-                       percFSpawn[length(percFSpawn)]),
+      # percF_t = c(rep(percF[-length(percF)], each = ageInterval),
+      #             percF[length(percF)]),
+      # percFSpawn_t = c(rep(percFSpawn[-length(percFSpawn)], each = ageInterval),
+      #                  percFSpawn[length(percFSpawn)]),
+      percF_t = percF[pmin(floor(t + 1e-8), length(percF))],
+
+      percFSpawn_t = percFSpawn[
+        pmin(floor(t + 1e-8), length(percFSpawn))
+      ],
       E_t = Fec_t * percF_t * percFSpawn_t,
       F_t = iMakeFM_t(L_t, L, F_),
       F_t = dplyr::if_else(t < tr, 0, F_t),

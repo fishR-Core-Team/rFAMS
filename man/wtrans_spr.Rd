@@ -4,7 +4,7 @@
 \alias{wtrans_spr}
 \title{Function to calculate weighted transitional spawning potential ratio}
 \usage{
-wtrans_spr(df, SPRdat)
+wtrans_spr(df, SPRdat, ageInterval = 0.1)
 }
 \arguments{
 \item{df}{A data frame containing results from the dynamic pool model by age.}

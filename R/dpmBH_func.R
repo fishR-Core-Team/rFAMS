@@ -52,12 +52,18 @@ dpmBH_func <- function(minLL,cf,cm,rec,lhparms,matchRicker){
   # Maximum theoretical weight derived from L-inf and weight to length regression
   #   log10 transformation to linearize it
   Winf <- 10^(LWalpha+log10(Linf)*LWbeta)
+
+  # Calculate length through age tmax + 1
+  length_next <- Linf * (1 - exp(-K * (seq(0, tmax + 1) - t0)))
+
   length <- Linf * (1- exp(-K * (seq(0,tmax) -t0)))
 
   for(x in 1:(tmax+1)){
 
   #Check length at start of year, if less than minLL then F = 0 (regardless of input), exploitation = 0, and yield = 0.
-  if(length[x] < minLL && length[x+1]<minLL){
+  #if(length[x] < minLL && length[x+1]<minLL){
+  if(length_next[x] < minLL && length_next[x+1] < minLL){
+
       F[x] <- 0
       M[x] <- -1*log(1-cm[x])
       Z[x] <- F[x]+M[x]
@@ -139,6 +145,12 @@ dpmBH_func <- function(minLL,cf,cm,rec,lhparms,matchRicker){
       if (matchRicker) yield[x] <- yield[x]*exp(M[x]*t0)
 
     if((x-1)==floor(tr) && r >0){
+      # Survival during the transition year
+      # Natural mortality operates for the entire year
+      # Fishing mortality operates only after reaching minLL
+      S[x] <- exp(-M[x] * r) *
+        exp(-Z[x] * (1 - r))
+
       #Remove fish from natural mortality first then fishing
       removed_under <- abundvec[x]- (abundvec[x] * exp(-M[x] * r))
       remain_for_harvest <-(abundvec[x]-removed_under)

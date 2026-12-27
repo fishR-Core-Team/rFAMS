@@ -21,28 +21,92 @@
 #' @keywords internal
 #' @export
 
-wtrans_spr <- function(df,SPRdat) {
+wtrans_spr <- function(df, SPRdat, ageInterval = 0.1) {
 
+  # Extract life-history parameters
+  Linf <- df$Linf[1]
+  K <- df$K[1]
+  t0 <- df$t0[1]
+  tmax <- df$tmax[1]
+  minLL <- df$minLL[1]
+
+  # Age at recruitment to the fishery
+  tr <- t0 - log(1 - minLL / Linf) / K
+
+  # Calculate fractional ages for each cohort
   df2 <- df |>
-    dplyr::filter(age != 0) |>
-    dplyr::mutate(
-      Fec_a = iMakeFecundity(FLR=SPRdat$FLR, FLRint=SPRdat$FLRint, FLRslope=SPRdat$FLRslope, t=age,L_t=length, MatAge=SPRdat$MatAge),
-      percF_a = SPRdat$percF[age],
-      percFSpawn_a = SPRdat$percFSpawn[age],
-    ) |>
     dplyr::group_by(yc) |>
     dplyr::arrange(age, .by_group = TRUE) |>
-    dplyr::mutate(S_noexp = cumprod(exp(-M)),
-           S_exp = cumprod(exp(-Z)),
-           Eggs_noexp = nstart * percF_a * percFSpawn_a * Fec_a * S_noexp,
-           Eggs_exp = nstart * percF_a * percFSpawn_a * Fec_a * S_exp) |>
-    dplyr::group_by(year) |>
-    dplyr::summarize(totaleggs_noexp = sum(Eggs_noexp),
-           totaleggs_exp = sum(Eggs_exp),
-           wtSPR = totaleggs_exp / totaleggs_noexp,
-           wtSPR = dplyr::coalesce(wtSPR,0))
+    dplyr::mutate(R0 = dplyr::first(nstart)) |>
+    dplyr::ungroup() |>
+    dplyr::filter(age > 0) |>
+    tidyr::uncount(
+      weights = round(1 / ageInterval),
+      .id = "step"
+    ) |>
+    dplyr::mutate(
+      # Fractional age within each annual interval
+      t = age + (step - 1) * ageInterval ) |>
+    dplyr::filter(t <= tmax) |>
+    dplyr::mutate(
+      # Length at fractional age
+      L_t = Linf * (1 - exp(-K * (t - t0))),
 
+      # Fecundity
+      Fec_t = iMakeFecundity(
+        FLR = SPRdat$FLR,
+        FLRint = SPRdat$FLRint,
+        FLRslope = SPRdat$FLRslope,
+        t = t,
+        L_t = L_t,
+        MatAge = SPRdat$MatAge
+      ),
+
+      # Female proportion and spawning participation
+      percF_t = SPRdat$percF[pmin(floor(t), length(SPRdat$percF))],
+      percFSpawn_t = SPRdat$percFSpawn[
+        pmin(floor(t), length(SPRdat$percFSpawn))
+      ],
+
+      # Fishing mortality only after reaching minimum length
+      F_t = dplyr::if_else(t < tr, 0, F),
+
+      M_t = M,
+      Z_t = F_t + M_t
+
+    ) |>
+    dplyr::group_by(yc) |>
+    dplyr::arrange(t, .by_group = TRUE) |>
+    dplyr::mutate(
+
+      # Cumulative survival at fractional ages
+      S_noexp = cumprod(exp(-M_t * ageInterval)),
+      S_exp = cumprod(exp(-Z_t * ageInterval)),
+
+      # Reproductive output
+      Eggs_noexp = R0 * percF_t * percFSpawn_t *
+        Fec_t * S_noexp,
+
+      Eggs_exp = R0 * percF_t * percFSpawn_t *
+        Fec_t * S_exp
+
+    ) |>
+    dplyr::ungroup() |>
+    dplyr::group_by(year) |>
+    dplyr::summarise(
+
+      totaleggs_noexp = sum(Eggs_noexp),
+      totaleggs_exp = sum(Eggs_exp),
+
+      wtSPR = dplyr::if_else(
+        totaleggs_noexp > 0,
+        totaleggs_exp / totaleggs_noexp,
+        0
+      ),
+
+      .groups = "drop"
+    )
 
   return(df2$wtSPR)
-
 }
+
