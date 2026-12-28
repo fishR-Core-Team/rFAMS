@@ -5,24 +5,20 @@ models, particularly for spawning potential ratio calculations.
 Fix static SPR fishing mortality assignments
 
 Changes:
-* Updated dpmBH_func() to calculate survival correctly during
-  partial-year recruitment to the fishery.
-* Extended length-at-age calculations through tmax + 1 to prevent
-  out-of-bounds indexing.
-* Revised wtrans_spr() to calculate weighted transitional SPR using
-  fractional-age intervals while retaining cohort recruitment weighting.
-* Corrected cumulative survival calculations under fished and
-  unfished conditions.
-* Fixed fractional-age indexing of female proportions and spawning
-  participation in static_spr().
-* Added a self-contained testthat regression test to verify agreement
-  between dynamic pool wtSPR and static SPR under constant conditions.
-* Corrected fishing-mortality assignments across length intervals in 
-  static SPR calculations.
-* Removed redundant age-based fishing-mortality adjustment that caused 
-  incorrect mortality assignments through vector recycling.
-* Corrected fishing-mortality interval assignments for protected slot limits 
-  when recruitmentTL = NULL.
+* Updated `dpmBH_func()` to calculate survival correctly during partial-year recruitment to the fishery.
+* Extended length-at-age calculations through tmax + 1 to prevent out-of-bounds indexing.
+* Revised `wtrans_spr()` to calculate weighted transitional SPR using fractional-age intervals while retaining cohort recruitment weighting.
+* Corrected cumulative survival calculations under fished and unfished conditions.
+* Fixed fractional-age indexing of female proportions and spawning participation in `static_spr()`.
+* Added a self-contained testthat regression test to verify agreement between dynamic pool wtSPR and static SPR under constant conditions.
+* Corrected fishing-mortality assignments across length intervals in static SPR calculations.
+* Removed redundant age-based fishing-mortality adjustment that caused incorrect mortality assignments through vector recycling.
+* Corrected fishing-mortality interval assignments for protected slot limits when recruitmentTL = NULL.
+* Revise `wtrans_spr()` to calculate weighted transitional SPR using cohort-specific initial abundance at age 0.
+* Include age-0 natural and fishing mortality in cohort survival calculations while excluding age-0 reproductive output.
+* Calculate survival at the beginning of each fractional-age interval using lagged cumulative survival.
+* Correct `wtSPR` assignment in `dpmBH_MinLL()` and remove the unnecessary leading zero to ensure output length matches the annual summary data.
+* Corrected static SPR survival calculations to use beginning-of-interval survival, aligning the static and weighted transitional SPR estimates with FAMS equation 5:6.
 
 Testing:
 

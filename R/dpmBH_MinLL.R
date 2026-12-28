@@ -273,7 +273,7 @@ dpmBH_MinLL <- function(minLL,cf,cm,recruitment_type=c("vector","stockrecruit"),
 
   # ---- Compute and save SPR
   if (!is.null(SPRdat)) {
-    res$sumbyYear$wtSPR<-c(0,wtrans_spr(res$sumbyAge,SPRdat))
+    res$sumbyYear$wtSPR<-wtrans_spr(res$sumbyAge,SPRdat)
     res$sumbyYear <- res$sumbyYear |>
       dplyr::mutate(wtSPR = dplyr::if_else(year<lhparms$tmax, 0, wtSPR))
   }

@@ -39,7 +39,7 @@ wtrans_spr <- function(df, SPRdat) {
     dplyr::arrange(age, .by_group = TRUE) |>
     dplyr::mutate(R0 = dplyr::first(nstart)) |>
     dplyr::ungroup() |>
-    dplyr::filter(age > 0) |>
+    ##dplyr::filter(age > 0) |>
     tidyr::uncount(weights = round(1 / SPRdat$ageInterval),.id = "step") |>
     dplyr::mutate(
       # Fractional age within each annual interval
@@ -54,8 +54,8 @@ wtrans_spr <- function(df, SPRdat) {
                              L_t = L_t, MatAge = SPRdat$MatAge),
 
       # Female proportion and spawning participation
-      percF_t = SPRdat$percF[pmin(floor(t), length(SPRdat$percF))],
-      percFSpawn_t = SPRdat$percFSpawn[pmin(floor(t), length(SPRdat$percFSpawn))],
+      percF_t = dplyr::if_else(t < 1, 0, SPRdat$percF[pmax(1L, pmin(floor(t), length(SPRdat$percF)))]),
+      percFSpawn_t = dplyr::if_else(t < 1,0,SPRdat$percFSpawn[pmax(1L, pmin(floor(t), length(SPRdat$percFSpawn)))]),
       # Fishing mortality only after reaching minimum length
       F_t = dplyr::if_else(t < tr, 0, F),
       M_t = M,
@@ -64,8 +64,8 @@ wtrans_spr <- function(df, SPRdat) {
     dplyr::arrange(t, .by_group = TRUE) |>
     dplyr::mutate(
       # Cumulative survival at fractional ages
-      S_noexp = cumprod(exp(-M_t * SPRdat$ageInterval)),
-      S_exp = cumprod(exp(-Z_t * SPRdat$ageInterval)),
+      S_noexp = dplyr::lag(cumprod(exp(-M_t * SPRdat$ageInterval)), default = 1),
+      S_exp = dplyr::lag(cumprod(exp(-Z_t * SPRdat$ageInterval)), default = 1),
       # Reproductive output
       Eggs_noexp = R0 * percF_t * percFSpawn_t * Fec_t * S_noexp,
       Eggs_exp = R0 * percF_t * percFSpawn_t * Fec_t * S_exp
