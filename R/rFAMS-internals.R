@@ -74,9 +74,13 @@ iMakeFM_t <- function(L_t,L,mort) {
 #'      in L_t from provided fecundity-length relationship and age-at-maturity
 #' @keywords internal
 iMakeFecundity <- function(FLR,FLRint,FLRslope,t,L_t,MatAge) {
+  # Initialize fecundity to zero
+  Fec_t <- numeric(length(L_t))
+  # Calculate fecundity only for positive lengths
+  valid <- L_t > 0
   # Adjust depending on if FLRint & FLRslope is from linear or exponential model
-  if (FLR == "linear") Fec_t <- FLRint + L_t * FLRslope
-  else Fec_t <- exp(FLRint + log(L_t) * FLRslope)
+  if (FLR == "linear") Fec_t[valid] <- FLRint + L_t[valid] * FLRslope
+  else Fec_t[valid] <- exp(FLRint + log(L_t[valid]) * FLRslope)
   # Set fecundities to 0 for ages < age-at-maturity
   Fec_t[t<MatAge] <- 0
   # Return fecundity vector
